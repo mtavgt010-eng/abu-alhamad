@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أبو الحمد — خدمات عند باب بيتك</title>
+<style>
+:root{--navy:#102c45;--gold:#f5b91d;--bg:#f5f7fa;--muted:#6b7785;--card:#fff;--green:#25a56a}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#e9edf2;color:var(--navy)}
+.app{width:min(430px,100%);min-height:100vh;margin:auto;background:var(--bg);overflow:hidden;box-shadow:0 0 35px #0001}
+header{background:var(--navy);color:#fff;padding:20px 18px 18px;border-radius:0 0 24px 24px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:48px;height:48px;border-radius:15px;background:var(--gold);display:grid;place-items:center;color:var(--navy);font-weight:900;font-size:22px}
+.brand b{font-size:22px}.brand small{display:block;color:#d9e3ec;margin-top:3px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.bell{background:#ffffff18;border:1px solid #ffffff25;border-radius:12px;padding:10px}
+.search{background:#fff;border-radius:15px;padding:13px;color:#8a96a3;display:flex;gap:8px}
+main{padding:18px}.hero{background:#fff;border-radius:18px;padding:17px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;box-shadow:0 5px 18px #102c4510}
+.hero strong{font-size:19px}.hero p{margin:6px 0;color:var(--muted);font-size:13px}.hero button{background:var(--gold);border:0;border-radius:12px;padding:11px 14px;font-weight:bold;color:var(--navy)}
+h3{margin:18px 2px 12px;font-size:17px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.svc{background:#fff;border:1px solid #e7ebef;border-radius:16px;padding:13px 6px;text-align:center;font-size:13px;font-weight:bold;box-shadow:0 4px 12px #102c4508}.ico{font-size:28px;display:block;margin-bottom:7px}
+.card{background:#fff;border-radius:18px;padding:15px;margin:10px 0;box-shadow:0 4px 14px #102c4508}.worker{display:flex;gap:12px;align-items:center}.avatar{width:48px;height:48px;border-radius:50%;background:#e8eef4;display:grid;place-items:center;font-size:22px}.info{flex:1}.info b{display:block}.meta{color:var(--muted);font-size:12px;margin-top:5px}.price{font-weight:900;color:var(--navy)}.btn{border:0;border-radius:12px;padding:10px 13px;font-weight:bold}.primary{background:var(--navy);color:#fff}.gold{background:var(--gold);color:var(--navy)}.outline{background:#fff;border:1px solid #d8dee5;color:var(--navy)}
+.bottom{position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e9ed;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 4px 10px}.nav{border:0;background:none;color:#7d8995;font-size:11px}.nav.active{color:var(--navy);font-weight:bold}.nav span{display:block;font-size:20px;margin-bottom:3px}
+.screen{display:none}.screen.active{display:block}.row{display:flex;gap:8px;align-items:center}.back{background:none;border:0;color:#fff;font-size:24px}.field{margin:10px 0}.field label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid #dbe1e7;border-radius:12px;padding:12px;font:inherit;background:#fff}.field textarea{min-height:90px;resize:vertical}.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{padding:8px 11px;border:1px solid #d8dee5;border-radius:20px;background:#fff;font-size:12px}.chip.selected{background:var(--navy);color:#fff;border-color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:12px;display:none;z-index:5;font-size:13px}
+@media(min-width:600px){body{padding:20px 0}.app{border-radius:25px;min-height:calc(100vh - 40px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="home" class="screen active">
+<header>
+ <div class="top"><div class="brand"><div class="logo">أح</div><div><b>أبو الحمد</b><small>أي خدمة.. أي عامل.. عندك فين ما كنت</small></div></div><div class="bell">🔔</div></div>
+ <div class="search">🔎 <span>إيه الخدمة اللي محتاجها؟</span></div>
+</header>
+<main>
+ <div class="hero"><div><strong>محتاج عامل أو فني؟</strong><p>اطلب الخدمة وخلي الأقرب ليك يوصلك.</p></div><button onclick="show('request')">اطلب الآن</button></div>
+ <h3>الخدمات</h3>
+ <div class="grid" id="services"></div>
+ <h3>فنيين وعمال قريبين منك</h3>
+ <div id="workers"></div>
+</main>
+</section>
+
+<section id="request" class="screen">
+<header><div class="row"><button class="back" onclick="show('home')">→</button><div><b>طلب خدمة</b><small>حدد احتياجك</small></div></div></header>
+<main>
+ <div class="field"><label>نوع الخدمة</label><select id="type"></select></div>
+ <div class="field"><label>وصف الطلب</label><textarea id="desc" placeholder="مثلاً: محتاج فني تكييف للتكييف مش بيبرد"></textarea></div>
+ <div class="field"><label>المكان</label><input id="loc" placeholder="المحافظة / المركز / المنطقة"></div>
+ <div class="field"><label>الميزانية المقترحة</label><input id="budget" type="number" placeholder="مثلاً 400"></div>
+ <div class="field"><label>عدد العمال (اختياري)</label><input id="count" type="number" min="1" placeholder="مثلاً 2"></div>
+ <button class="btn primary" style="width:100%;margin-top:10px" onclick="submitRequest()">إرسال الطلب</button>
+</main>
+</section>
+
+<section id="orders" class="screen">
+<header><div class="row"><div class="brand"><div class="logo">أح</div><div><b>طلباتي</b><small>تابع طلباتك</small></div></div></div></header>
+<main id="orderList"></main>
+</section>
+
+<section id="profile" class="screen">
+<header><div class="row"><div class="brand"><div class="logo">أح</div><div><b>حسابي</b><small>العميل</small></div></div></div></header>
+<main>
+ <div class="card" style="text-align:center;padding:24px"><div style="font-size:48px">👤</div><h3 style="margin:8px">مصطفى</h3><p style="color:var(--muted)">حساب تجريبي</p></div>
+ <div class="card">⭐ التقييمات والطلبات<br><hr>🔐 الخصوصية والأمان<br><hr>📞 الدعم والمساعدة</div>
+</main>
+</section>
+
+<div class="bottom">
+ <button class="nav active" data-screen="home"><span>🏠</span>الرئيسية</button>
+ <button class="nav" data-screen="orders"><span>📋</span>طلباتي</button>
+ <button class="nav" data-screen="request"><span>➕</span>اطلب خدمة</button>
+ <button class="nav" data-screen="profile"><span>👤</span>حسابي</button>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const services=[
+ ['🔧','سباكة'],['⚡','كهرباء'],['❄️','تكييف'],['🪚','نجارة'],['🔨','حدادة'],['🧱','بناء'],
+ ['🎨','نقاشة'],['💪','شيل وتحميل'],['🚚','نقل'],['🧹','نظافة'],['🔩','صيانة'],['➕','خدمات أخرى']
+];
+const workers=[
+ ['👨‍🔧','محمد أحمد','فني تكييف','⭐ 4.9 · 187 طلب','350 جنيه'],
+ ['👷','أحمد محمود','عامل شيل وتحميل','⭐ 4.8 · 92 طلب','150 جنيه'],
+ ['👨‍🔧','محمود علي','سباك','⭐ 5.0 · 124 طلب','250 جنيه']
+];
+const serviceGrid=document.getElementById('services');
+serviceGrid.innerHTML=services.map(s=>`<button class="svc" onclick="pick('${s[1]}')"><span class="ico">${s[0]}</span>${s[1]}</button>`).join('');
+document.getElementById('workers').innerHTML=workers.map(w=>`<div class="card"><div class="worker"><div class="avatar">${w[0]}</div><div class="info"><b>${w[1]}</b><div>${w[2]}</div><div class="meta">${w[3]} · 📍 قريب منك</div></div><div><div class="price">${w[4]}</div><button class="btn gold" onclick="show('request')">طلب</button></div></div></div>`).join('');
+document.getElementById('type').innerHTML=services.map(s=>`<option>${s[1]}</option>`).join('');
+let orders=JSON.parse(localStorage.getItem('ah_orders')||'[]');
+function show(id){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));
+ if(id==='orders')renderOrders();
+ window.scrollTo(0,0);
+}
+function pick(name){document.getElementById('type').value=name;show('request')}
+function submitRequest(){
+ const o={type:document.getElementById('type').value,desc:document.getElementById('desc').value,loc:document.getElementById('loc').value,budget:document.getElementById('budget').value||'غير محدد',status:'تم إرسال الطلب',date:new Date().toLocaleString('ar-EG')};
+ if(!o.desc||!o.loc){toast('اكتب وصف الطلب والمكان أولاً');return}
+ orders.unshift(o);localStorage.setItem('ah_orders',JSON.stringify(orders));
+ document.getElementById('desc').value='';document.getElementById('loc').value='';document.getElementById('budget').value='';
+ toast('تم إرسال الطلب بنجاح');show('orders');
+}
+function renderOrders(){
+ const el=document.getElementById('orderList');
+ el.innerHTML=orders.length?orders.map((o,i)=>`<div class="card"><div class="row"><b>${o.type}</b><span style="margin-right:auto;color:var(--green);font-size:12px">${o.status}</span></div><p>${o.desc}</p><div class="meta">📍 ${o.loc}<br>💰 ${o.budget} جنيه<br>🕒 ${o.date}</div><button class="btn outline" style="margin-top:12px" onclick="rate(${i})">⭐ قيّم الخدمة</button></div>`).join(''):'<div class="card" style="text-align:center;padding:40px;color:#7d8995">لسه مفيش طلبات.<br>اضغط «اطلب خدمة» وابدأ أول طلب.</div>';
+}
+function rate(i){orders[i].status='تم إنجاز الخدمة · ⭐ 5.0';localStorage.setItem('ah_orders',JSON.stringify(orders));renderOrders();toast('تم تسجيل التقييم');}
+function toast(t){const x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)}
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>show(n.dataset.screen));
+</script>
+</body>
+</html>
